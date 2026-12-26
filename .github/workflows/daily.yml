@@ -1,0 +1,35 @@
+name: Daily ToonNova upload
+on:
+  schedule:
+    - cron: "37 22 * * *"   # 4:07 AM India; the video goes public at 6:00 AM
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = private upload"
+        type: choice
+        options: [test, real]
+        default: test
+permissions:
+  contents: write
+concurrency: daily-upload
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Upload
+        env:
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        run: if [ "$MODE" = "test" ]; then python upload.py --test; else python upload.py; fi
+      - name: Save progress
+        run: |
+          git config user.name "toonnova-bot"
+          git config user.email "toonnova-bot@users.noreply.github.com"
+          git add done.json
+          git diff --cached --quiet || (git commit -m "Mark video as uploaded" && git push)
