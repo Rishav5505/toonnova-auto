@@ -31,7 +31,10 @@ def build_status(now, test=False):
     status = {"selfDeclaredMadeForKids": True, "privacyStatus": "private"}
     if test:
         return status
-    target = now.astimezone(IST).replace(hour=PUBLISH_HOUR, minute=0, second=0, microsecond=0)
+    local = now.astimezone(IST)
+    target = local.replace(hour=PUBLISH_HOUR, minute=0, second=0, microsecond=0)
+    if local.hour >= 12:  # evening run: aim for tomorrow morning
+        target += timedelta(days=1)
     if now < target - timedelta(minutes=10):
         status["publishAt"] = target.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     else:  # GitHub started late: publish straight away

@@ -1,7 +1,7 @@
 name: Daily ToonNova upload
 on:
   schedule:
-    - cron: "37 22 * * *"   # 4:07 AM India; the video goes public at 6:00 AM
+    - cron: "30 16 * * *"   # 10:00 PM India, early because GitHub runs 3-6 hours late; the video goes public at 6:00 AM
   workflow_dispatch:
     inputs:
       mode:
